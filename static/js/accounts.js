@@ -106,7 +106,7 @@ function pageAccounts() {
     ${accBanner()}${accRulesBar()}
     <div class="acctable" role="table" aria-label="Claude accounts"><div class="acctablein">
       <div class="accrow head" role="row"><span>Account</span><span>Session · 5h</span><span>Weekly · all models</span><span>Weekly · Fable</span><span class="r">Action</span></div>
-      ${rows.map(accRow).join("") || '<div class="muted accempty">Loading…</div>'}</div></div>
+      ${[...rows].sort((a, b) => !!b.active - !!a.active).map(accRow).join("") || '<div class="muted accempty">Loading…</div>'}</div></div>
     <div class="acclegend muted"><span><i class="lg"></i>${accTo()}% target</span><span><i class="lg sw"></i>${accAt()}% switch point</span><span class="grow"></span><span>Signed-in accounts switch Claude Code's own sign-in · setup tokens write <code>CLAUDE_CODE_OAUTH_TOKEN</code> to <code>${esc(d.settings || "~/.claude/settings.json")}</code></span></div>
     ${accUi.note && !accUi.toast ? `<div class="acctoast" role="status">${icon("check", 18)}<span translate="no">${esc(accUi.note.text)}</span></div>` : ""}
     ${accUi.toast ? `<div class="acctoast" role="status">${icon("check", 18)}<span>Switched to <b translate="no">${esc(accShort(accUi.toast.to))}</b> · ${accRows().find(x => x.active)?.kind === "login" ? "all sessions follow" : "new sessions use it"}</span>${accUi.toast.prev ? `<button type="button" class="linkbtn" data-acc-undo>Undo</button>` : ""}</div>` : ""}`;
