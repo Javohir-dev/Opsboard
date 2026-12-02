@@ -168,7 +168,7 @@ function setMin(key, on) {
 }
 function minItem(t, jiraUrl) {
   const dot = t.problems.some(p => p[0] === "bad") ? "bad" : "warn";
-  return `<div ${markAttrs(t.key, "item titem minimized")}><span class="dot ${dot}"></span><div class="grow"><div class="t"><a class="key" href="${jiraUrl(t.key)}" target="_blank">${esc(t.key)}</a> · ${esc(cleanTitle(t.summary))}</div></div><button class="kebab" data-min="${esc(t.key)}" data-on="0" title="Expand" aria-label="Expand ${esc(t.key)}">${ICON_EXP}</button></div>`;
+  return `<div ${markAttrs(t.key, "item titem minimized")}><span class="dot ${dot}"></span><div class="grow"><div class="t"><a class="key" href="${jiraUrl(t.key)}" target="_blank">${esc(t.key)}</a> · ${esc(cleanTitle(t.summary))}</div></div>${kebab(t, true)}</div>`;
 }
 function kebab(t, minimizable) { return `<button class="kebab" data-menu="${esc(t.key)}" ${minimizable ? 'data-minimizable="1"' : ""} title="Mark, minimize, run fix" aria-label="Task actions for ${esc(t.key)}">${icon("more", 16)}</button>`; }
 function openMenu(btn) {
@@ -184,7 +184,7 @@ function openMenu(btn) {
     <div class="sws">${Object.entries(MARKS).map(([c, [hex, name]]) => `<button class="swatch ${cur === c ? "on" : ""}" style="--c:${hex}" data-mark-set="${c}" data-key="${esc(key)}" title="${name}" aria-label="${name}"></button>`).join("")}</div>
     ${cur ? `<button class="mi" data-mark-set="" data-key="${esc(key)}">Clear mark <span class="muted">(${MARKS[cur][1]})</span></button>` : ""}
     ${m || minimizable ? "<hr>" : ""}
-    ${minimizable ? `<button class="mi" data-min="${esc(key)}" data-on="1">${ICON_MIN}Minimize</button>` : ""}
+    ${minimizable ? (isMin(key) ? `<button class="mi" data-min="${esc(key)}" data-on="0">${ICON_EXP}Expand</button>` : `<button class="mi" data-min="${esc(key)}" data-on="1">${ICON_MIN}Minimize</button>`) : ""}
     ${m ? `<button class="mi" data-fix="${m.iid}" ${busy ? "disabled" : ""}>${busy ? "fix is running…" : `Run ${esc(conf("claude.fix_skill"))} · ${mrRef(m.iid)}`}</button>` : ""}
     ${own?.url || (t && hasJira()) ? "<hr>" : ""}
     ${own?.url ? `<a class="mi" href="${esc(own.url)}" target="_blank" rel="noopener">${EXT_ICON}Open in ${hostName()}</a>` : ""}
