@@ -1236,12 +1236,12 @@ dialog.accdlg .accadd{padding-bottom:0;display:flex;flex-direction:column;gap:2p
 .accrow:last-child{border-bottom:0}
 .accrow[data-acc-row]{cursor:pointer}
 .accrow[data-acc-row]:hover{background:color-mix(in srgb,var(--text) 3%,transparent)}
-.accrow.on[data-acc-row]:hover{background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.accrow.on[data-acc-row]:hover{background:color-mix(in srgb,var(--ok) 10%,var(--panel))}
 .acclimits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .acclimits>div{display:flex;flex-direction:column;gap:4px;min-width:0}
 .accrow.head{padding:10px 20px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .accrow .r{text-align:right}
-.accrow.on{background:color-mix(in srgb,var(--accent) 7%,var(--panel));box-shadow:inset 3px 0 0 var(--accent)}
+.accrow.on{background:color-mix(in srgb,var(--ok) 7%,var(--panel));box-shadow:inset 3px 0 0 var(--ok)}
 .accrow.dim>*:not(.accact){opacity:.6}
 .accwho{display:flex;flex-direction:column;gap:4px;min-width:0}
 .accname{display:flex;align-items:center;gap:8px;min-width:0}
