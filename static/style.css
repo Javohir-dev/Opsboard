@@ -221,6 +221,8 @@ details[open] > summary::before { transform: rotate(45deg); }
 .mrlist .mrrow:last-child { border-bottom: 0; }
 .mrlist .mrrow { position: relative; }
 .mrlist .mrrow.minimized { align-items: center; padding-top: 8px; padding-bottom: 8px; gap: 12px; }
+.mrlist .mrrow.minimized { opacity: .55; transition: opacity .15s; }
+.mrlist .mrrow.minimized:hover, .mrlist .mrrow.minimized:focus-within { opacity: 1; }
 .mrrow.minimized .mrtitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; font-size: var(--fs-md); }
 .mrmin-iid { font-size: var(--fs-sm); }
 .mrlist .mrrow.marked::before { top: 12px; bottom: 12px; }

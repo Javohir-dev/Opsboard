@@ -4,6 +4,7 @@ function mrLabel(name) {
   return `<span class="glbl" style="background:${esc(lb.color)};color:${esc(lb.text)}" title="${esc(name)}">${esc(name)}</span>`;
 }
 function initials(n) { return n.split(/\s+/).map(x => x[0] || "").join("").slice(0, 2).toUpperCase(); }
+function minLast(list) { return [...list].sort((a, b) => isMin("!" + a.iid) - isMin("!" + b.iid)); }
 function mrRow(m) {
   const alias = data.key_aliases || {};
     const pipe = PIPE[m.pipeline];
@@ -46,6 +47,6 @@ function pageMrs() {
       <span class="muted mrfetched">${gl.fetched ? "updated " + ago(gl.fetched) : ""}</span>
       <button class="iconbtn ${ui.refreshing ? "spin" : ""}" id="taskRefresh2" title="Update from ${hostName()} now" ${ui.refreshing ? "disabled" : ""}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button></div>
     ${gl.error ? `<div class="err mb-3">${esc(gl.error)}</div>` : ""}
-    <div class="panel list mrlist">${list.slice(0, 100).map(mrRow).join("") || '<div class="empty">No merge requests here.</div>'}</div>
+    <div class="panel list mrlist">${minLast(list.slice(0, 100)).map(mrRow).join("") || '<div class="empty">No merge requests here.</div>'}</div>
     ${list.length > 100 ? `<div class="muted mt-2 fs-sm">Showing the latest 100 of ${list.length}.</div>` : ""}`;
 }
