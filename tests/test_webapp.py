@@ -95,5 +95,28 @@ class GatewayTest(unittest.TestCase):
         self.assertEqual(self.req("/api/state", headers=auth)[0], 401)
 
 
+class StaleMenuTest(unittest.TestCase):
+    def run_with(self, button):
+        calls = []
+
+        def fake(method, **kw):
+            calls.append((method, kw.get("menu_button")))
+            return button if method == "getChatMenuButton" else True
+
+        from unittest import mock
+
+        with mock.patch.object(webapp.telegram, "chat_id", return_value=5), mock.patch.object(webapp.telegram, "call", side_effect=fake):
+            webapp._clear_stale_menu()
+        return [c for c in calls if c[0] == "setChatMenuButton"]
+
+    def test_old_tunnel_button_is_reset(self):
+        sets = self.run_with({"type": "web_app", "web_app": {"url": "https://old-dead-tunnel.trycloudflare.com/"}})
+        self.assertEqual(sets, [("setChatMenuButton", {"type": "default"})])
+
+    def test_other_buttons_are_left_alone(self):
+        self.assertEqual(self.run_with({"type": "commands"}), [])
+        self.assertEqual(self.run_with({"type": "web_app", "web_app": {"url": "https://example.com/app"}}), [])
+
+
 if __name__ == "__main__":
     unittest.main()

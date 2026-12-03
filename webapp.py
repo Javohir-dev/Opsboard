@@ -163,6 +163,19 @@ def _set_menu(url):
         log.warning("webapp: menu button failed: %s", exc)
 
 
+def _clear_stale_menu():
+    if not telegram.chat_id():
+        return
+    try:
+        button = telegram.call("getChatMenuButton", chat_id=telegram.chat_id())
+    except telegram.TelegramError as exc:
+        log.warning("webapp: menu button check failed: %s", exc)
+        return
+    if button.get("type") == "web_app" and TUNNEL_URL.search((button.get("web_app") or {}).get("url", "")):
+        log.info("webapp: off, removing the menu button left from an old tunnel")
+        _set_menu("")
+
+
 def _stop():
     p = _proc["p"]
     _proc["p"] = None
@@ -238,6 +251,8 @@ def _serve(base, page_token, port):
 
 def start(base, page_token, port):
     def run():
+        if not enabled():
+            _clear_stale_menu()
         while not enabled():
             time.sleep(5)
         try:
