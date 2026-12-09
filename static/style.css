@@ -1597,3 +1597,13 @@ main:has(.ckchat)>.ckchat{flex:1;min-height:0;height:auto;width:100%}
 .vqopt,.vqsubmit,.vqtabs button{white-space:normal;font-weight:400;transition:none}
 .vqopt:hover{border-color:transparent}.vqopt.sel:hover,.vqopt.key:hover{border-color:var(--line)}
 .vqsubmit:disabled{opacity:1}
+
+.sndpick { display: flex; flex-wrap: wrap; gap: 6px; }
+.snd { display: inline-flex; align-items: stretch; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--panel); overflow: hidden; }
+.snd button { background: none; border: 0; color: var(--text); font: inherit; font-size: var(--fs-sm); cursor: pointer; padding: 4px 8px; }
+.snd .sndplay { color: var(--muted); padding: 4px 4px 4px 7px; display: inline-flex; align-items: center; }
+.snd .sndplay:hover { color: var(--accent); }
+.snd .sndname { padding-left: 2px; }
+.snd:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.snd.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
+.snd.on .sndname { font-weight: 600; }

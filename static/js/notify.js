@@ -127,8 +127,15 @@ document.addEventListener("click", async e => {
   const bell = e.target.closest("[data-bell]");
   if (bell) { e.preventDefault(); $("npanel").hidden ? openNotifPanel(bell) : closeNotifPanel(); return; }
   if (e.target.closest("[data-notif-allow]")) { try { await Notification.requestPermission(); } catch (x) {} renderNotifPanel(); return; }
-  const snd = e.target.closest("[data-notif-sound]");
-  if (snd) { e.preventDefault(); notifAction({ action: "sound", name: $("f-" + snd.dataset.notifSound.replace(/\W/g, "-"))?.value || conf(snd.dataset.notifSound) || undefined }); return; }
+  if (e.target.closest("[data-notif-sound]")) { e.preventDefault(); notifAction({ action: "sound" }); return; }
+  const play = e.target.closest("[data-sound-play]");
+  if (play) { notifAction({ action: "sound", name: play.dataset.soundPlay }); return; }
+  const pick = e.target.closest("[data-sound-pick]");
+  if (pick) {
+    pick.closest(".sndpick").querySelectorAll(".snd").forEach(s => { const on = s.contains(pick); s.classList.toggle("on", on); s.querySelector(".sndname").setAttribute("aria-checked", on); });
+    saveSetting(pick.dataset.soundPick, pick.dataset.v, "msg-" + pick.closest(".sndpick").id);
+    return;
+  }
   if (e.target.closest("[data-notif-readall]")) { markNotifsRead(null); return; }
   if (e.target.closest("[data-notif-clear]")) { data.notifications = []; renderBell(); notifAction({ action: "clear" }); return; }
   if (e.target.closest(".nlink")) { const it = e.target.closest("[data-notif-open]"); if (it) markNotifsRead([it.dataset.notifOpen]); return; }

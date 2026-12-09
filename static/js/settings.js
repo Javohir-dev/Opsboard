@@ -37,7 +37,8 @@ function field(key, label, opts = {}) {
   label = label + req(key);
   const bad = requiredList().some(r => r[0] === key) && requiredState(key) !== "ok" ? "missing" : "";
   let input;
-  if (opts.type === "select") input = `<select id="${id}" data-set-key="${esc(key)}">${opts.options.map(([val, txt]) => `<option value="${esc(val)}" ${String(v) === String(val) ? "selected" : ""}>${esc(txt)}</option>`).join("")}</select>`;
+  if (opts.type === "sound") input = `<div class="sndpick" role="radiogroup" aria-label="${esc(label)}" id="${id}">${opts.options.map(([val]) => `<span class="snd ${String(v) === val ? "on" : ""}"><button type="button" class="sndplay" data-sound-play="${esc(val)}" title="Listen to ${esc(val)}" aria-label="Listen to ${esc(val)}">${icon("play", 14)}</button><button type="button" class="sndname" role="radio" aria-checked="${String(v) === val}" data-sound-pick="${esc(key)}" data-v="${esc(val)}">${esc(val)}</button></span>`).join("")}</div>`;
+  else if (opts.type === "select") input = `<select id="${id}" data-set-key="${esc(key)}">${opts.options.map(([val, txt]) => `<option value="${esc(val)}" ${String(v) === String(val) ? "selected" : ""}>${esc(txt)}</option>`).join("")}</select>`;
   else if (opts.type === "toggle") input = `<label class="minisw m-0"><input type="checkbox" id="${id}" data-set-key="${esc(key)}" data-kind="bool" ${v ? "checked" : ""}><span class="tog"></span></label>`;
   else if (opts.readonly) input = `<div class="ro">${Array.isArray(v) ? (v.length ? v.map(x => `<span class="chip">${esc(x)}</span>`).join(" ") : "—") : esc(v || "—")}</div>`;
   else if (opts.type === "folder" || opts.type === "file") {
@@ -155,8 +156,8 @@ function pageSettings() {
       ${field("claude.fix_skill", "Fix skill", { type: "select", options: [["", "None"], ...skills.map(s => [s, s])], help: "Run by ⋯ → Run fix on your merge requests. Any skill that follows <a href=\"https://github.com/Javohir-dev/opsboard/blob/main/docs/fix-skill.md\" target=\"_blank\">the fix-skill contract</a>." })}
       ${field("notify.battery_low", "Low battery alert", { type: "number", help: "A notification (and a Telegram message) when the battery drops below this percentage while it discharges. 0 turns it off." })}
       ${field("notify.sound", "Notification sounds", { type: "toggle", help: "A short system sound with each notification. Low battery and failed or stopped fixes always use a warning sound." })}
-      ${field("notify.sound_main", "Sound for merges", { type: "select", options: SOUND_OPTS, help: "A merge request was merged, or a fix finished. <button class=\"linkbtn\" data-notif-sound=\"notify.sound_main\">Play it</button>" })}
-      ${field("notify.sound_other", "Sound for everything else", { type: "select", options: SOUND_OPTS, help: "Review threads, agent questions, account switches and the rest. <button class=\"linkbtn\" data-notif-sound=\"notify.sound_other\">Play it</button>" })}
+      ${field("notify.sound_main", "Sound for merges", { type: "sound", options: SOUND_OPTS, help: "A merge request was merged, or a fix finished. ▶ plays a sound, its name picks it." })}
+      ${field("notify.sound_other", "Sound for everything else", { type: "sound", options: SOUND_OPTS, help: "Review threads, agent questions, account switches and the rest. ▶ plays a sound, its name picks it." })}
       ${field("claude.background_runs", "Background runs", { type: "toggle", help: "Let the dashboard start the fix skill in the background." })}
       ${field("claude.permission_mode", "Permission mode", { type: "select", options: [["auto", "auto"], ["acceptEdits", "acceptEdits"], ["manual", "manual"]], help: "Used by background runs." })}
       ${field("claude.reply_language", "Reply language", { type: "select", options: [["thread", "Same as the review thread"], ["uz", "Uzbek"], ["ru", "Russian"], ["en", "English"]], help: "Passed to the fix skill as <code>OPS_REPLY_LANGUAGE</code> for its thread replies." })}
