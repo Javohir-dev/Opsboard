@@ -643,6 +643,10 @@ main { margin-left: var(--sidebar); padding: 24px 32px 64px; max-width: 1680px; 
 .nitem:hover, .nitem:focus-visible { background: var(--panel2); outline: none; }
 .nitem.unread::before { content: ""; position: absolute; left: 7px; top: 19px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .nitem .grow { min-width: 0; }
+.nitem.nflash { animation: nflash 1.6s ease-in-out both; }
+.nitem.nflash::before { content: ""; position: absolute; left: 7px; top: 19px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: nflashdot 1.6s ease-in-out both; animation-delay: inherit; }
+@keyframes nflash { 0% { background: transparent; } 25%, 45% { background: color-mix(in srgb, var(--accent) 16%, transparent); } 100% { background: transparent; } }
+@keyframes nflashdot { 0%, 45% { opacity: 1; } 100% { opacity: 0; } }
 .nic { flex: none; display: inline-flex; margin-top: 1px; }
 .nic.info { color: var(--accent); } .nic.ok { color: var(--ok); } .nic.warn { color: var(--warn); } .nic.bad { color: var(--bad); }
 .nhead { font-size: var(--fs-md); color: var(--muted); }

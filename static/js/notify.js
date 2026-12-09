@@ -57,7 +57,8 @@ function renderNotifPanel() {
     : perm === "denied" ? `<div class="nalert muted">${icon("info", 14)}<span class="grow">Desktop alerts are blocked for this page in the browser settings</span></div>` : "";
   const list = items.length ? items.map(n => {
     const x = notifText(n), mr = (data.review?.mrs || []).find(m => m.iid === n.iid);
-    return `<div class="nitem ${n.read ? "" : "unread"}" data-notif-open="${esc(n.id)}" role="button" tabindex="0">
+    const fl = NOTIF.flash && NOTIF.flash.ids.has(n.id) ? ` style="animation-delay:-${Date.now() - NOTIF.flash.t0}ms"` : "";
+    return `<div class="nitem ${n.read ? "" : "unread"}${fl ? " nflash" : ""}"${fl} data-notif-open="${esc(n.id)}" role="button" tabindex="0">
       <span class="nic ${x.level}">${icon(x.level === "info" ? "comment" : x.level === "bad" ? "fail" : "ok", 16)}</span>
       <div class="grow"><div class="nhead">${esc(x.head)}</div>${n.mr_title ? `<div class="ns" translate="no">${esc(n.mr_title)}</div>` : ""}${x.body ? `<div class="ns">${esc(x.body)}</div>` : ""}<div class="nt">${ago(n.at)}</div></div>
       ${mr ? `<a class="nlink" href="${esc(mr.url)}" target="_blank" title="Open ${esc(mrRef(mr.iid))} in ${hostName()}" aria-label="Open in ${hostName()}">${icon("mrs", 14)}</a>` : ""}
@@ -74,7 +75,13 @@ function openNotifPanel(btn) {
   p.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + "px";
   p.style.top = r.bottom + 6 + "px";
   btn.setAttribute("aria-expanded", "true");
-  if (unreadNotifs().length) markNotifsRead(null);
+  const unread = unreadNotifs().map(n => n.id);
+  if (!unread.length) return;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const flash = NOTIF.flash = { ids: new Set(unread), t0: Date.now() };
+    setTimeout(() => { if (NOTIF.flash === flash) NOTIF.flash = null; }, 1700);
+  }
+  markNotifsRead(null);
 }
 function closeNotifPanel() {
   $("npanel").hidden = true;
