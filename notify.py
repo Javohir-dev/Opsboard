@@ -66,7 +66,7 @@ def _publish(item, same, bad=False):
     if time.time() - _last_alerting_page > PAGE_GONE:
         os_notify(*text(item))
     if cfg.get("notify.sound"):
-        play_sound(bad)
+        play_sound(bad, soft=not bad and item["kind"] not in LOUD_KINDS)
     for hook in HOOKS:
         threading.Thread(target=hook, args=(item,), daemon=True).start()
     return item
@@ -255,11 +255,14 @@ def os_notify(title, body):
         log.warning("desktop notification failed: %s", exc)
 
 
-MAC_SOUNDS = {False: "/System/Library/Sounds/Glass.aiff", True: "/System/Library/Sounds/Basso.aiff"}
-LINUX_SOUNDS = {False: "/usr/share/sounds/freedesktop/stereo/complete.oga", True: "/usr/share/sounds/freedesktop/stereo/dialog-warning.oga"}
+LOUD_KINDS = {"merged", "run"}
+MAC_SOUNDS = {False: "/System/Library/Sounds/Glass.aiff", True: "/System/Library/Sounds/Basso.aiff", "soft": "/System/Library/Sounds/Tink.aiff"}
+LINUX_SOUNDS = {False: "/usr/share/sounds/freedesktop/stereo/complete.oga", True: "/usr/share/sounds/freedesktop/stereo/dialog-warning.oga", "soft": "/usr/share/sounds/freedesktop/stereo/message.oga"}
 
 
-def play_sound(bad=False):
+def play_sound(bad=False, soft=False):
+    if soft and not bad:
+        bad = "soft"
     if os.environ.get("OPS_NO_OS_NOTIFY"):
         return False
     if sys.platform == "darwin":

@@ -57,6 +57,13 @@ class NotifyTest(unittest.TestCase):
         notify.run_finished(run())
         self.assertEqual(self.sound.call_count, 2)
 
+    def test_only_merges_and_runs_get_the_loud_sound(self):
+        cfg.set("notify.sound", True, "user")
+        for kind in ("merged", "thread", "multica"):
+            notify._publish({"id": kind, "kind": kind, "nid": kind, "status": "done", "issue": "ISS-1", "head": "h", "body": "b", "at": 0, "read": False}, "nid")
+        notify.run_finished(run())
+        self.assertEqual([c.kwargs.get("soft") for c in self.sound.call_args_list], [False, True, True, False])
+
     def test_new_threads_after_the_first_look(self):
         notify.SEEN_FILE.unlink(missing_ok=True)
         head = lambda tid, who="lena": {"id": tid, "author": who.title(), "username": who, "body": "why?", "path": "a/b.py", "line": 3}  # noqa: E731
