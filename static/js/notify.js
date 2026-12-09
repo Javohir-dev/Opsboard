@@ -74,6 +74,7 @@ function openNotifPanel(btn) {
   p.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + "px";
   p.style.top = r.bottom + 6 + "px";
   btn.setAttribute("aria-expanded", "true");
+  if (unreadNotifs().length) markNotifsRead(null);
 }
 function closeNotifPanel() {
   $("npanel").hidden = true;
