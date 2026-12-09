@@ -25,18 +25,21 @@ def collect():
         user = gitlab_get("user")["username"]
         if cfg.get("gitlab.username") != user:
             cfg.set("gitlab.username", user, "auto", "GitLab /user")
-        mrs, page = [], 1
-        while True:
-            batch = gitlab_get(
-                f"projects/{pid}/merge_requests",
-                {"author_username": user, "state": "all", "per_page": 100, "page": page, "order_by": "updated_at"},
-            )
-            mrs += batch
-            if len(batch) < 100:
-                break
-            page += 1
+        def all_pages(who):
+            out, page = [], 1
+            while True:
+                batch = gitlab_get(
+                    f"projects/{pid}/merge_requests",
+                    {who: user, "state": "all", "per_page": 100, "page": page, "order_by": "updated_at"},
+                )
+                out += batch
+                if len(batch) < 100:
+                    return out
+                page += 1
+
+        mrs = all_pages("author_username")
         authored = {m["iid"] for m in mrs}
-        for m in gitlab_get(f"projects/{pid}/merge_requests", {"assignee_username": user, "state": "all", "per_page": 100, "order_by": "updated_at"}):
+        for m in all_pages("assignee_username"):
             if m["iid"] not in authored:
                 m["_role"] = "assignee"
                 mrs.append(m)
