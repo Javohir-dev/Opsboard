@@ -244,7 +244,10 @@ class Handler(BaseHTTPRequestHandler):
                 if body.get("action") == "clear":
                     notify.clear()
                 elif body.get("action") == "sound":
-                    if not notify.play_sound():
+                    name = body.get("name")
+                    if name is not None and name not in notify.SOUND_CHOICES:
+                        raise ValueError("unknown sound")
+                    if not notify.play_sound(name=name):
                         raise ValueError("no sound player found (afplay on macOS, paplay or pw-play on Linux)")
                 elif body.get("action") == "read":
                     ids = body.get("ids")

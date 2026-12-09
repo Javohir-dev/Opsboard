@@ -66,7 +66,7 @@ def _publish(item, same, bad=False):
     if time.time() - _last_alerting_page > PAGE_GONE:
         os_notify(*text(item))
     if cfg.get("notify.sound"):
-        play_sound(bad, soft=not bad and item["kind"] not in LOUD_KINDS)
+        play_sound(bad, soft=not bad and item["kind"] not in MAIN_KINDS)
     for hook in HOOKS:
         threading.Thread(target=hook, args=(item,), daemon=True).start()
     return item
@@ -255,18 +255,28 @@ def os_notify(title, body):
         log.warning("desktop notification failed: %s", exc)
 
 
-LOUD_KINDS = {"merged", "run"}
-MAC_SOUNDS = {False: "/System/Library/Sounds/Glass.aiff", True: "/System/Library/Sounds/Basso.aiff", "soft": "/System/Library/Sounds/Tink.aiff"}
+MAIN_KINDS = {"merged", "run"}
+SOUND_CHOICES = ("Glass", "Hero", "Ping", "Pop", "Purr", "Bottle", "Blow", "Funk", "Morse", "Submarine", "Frog", "Sosumi", "Tink")
 LINUX_SOUNDS = {False: "/usr/share/sounds/freedesktop/stereo/complete.oga", True: "/usr/share/sounds/freedesktop/stereo/dialog-warning.oga", "soft": "/usr/share/sounds/freedesktop/stereo/message.oga"}
 
 
-def play_sound(bad=False, soft=False):
+def mac_sound(bad=False, soft=False, name=None):
+    if bad:
+        name = "Basso"
+    elif not name:
+        name = cfg.get("notify.sound_other" if soft else "notify.sound_main")
+    if name not in SOUND_CHOICES and name != "Basso":
+        name = "Pop" if soft else "Glass"
+    return f"/System/Library/Sounds/{name}.aiff"
+
+
+def play_sound(bad=False, soft=False, name=None):
     if soft and not bad:
         bad = "soft"
     if os.environ.get("OPS_NO_OS_NOTIFY"):
         return False
     if sys.platform == "darwin":
-        cmd = ["afplay", MAC_SOUNDS[bad]]
+        cmd = ["afplay", mac_sound(bad is True, bad == "soft", name)]
     else:
         player = shutil.which("paplay") or shutil.which("pw-play")
         if not player or not os.path.exists(LINUX_SOUNDS[bad]):

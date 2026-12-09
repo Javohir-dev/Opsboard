@@ -59,6 +59,8 @@ DEFAULTS = {
     "claude.switch_at": 80,
     "claude.switch_to": 60,
     "notify.sound": True,
+    "notify.sound_main": "Glass",
+    "notify.sound_other": "Pop",
     "notify.battery_low": 15,
     "telegram.chat_id": "",
     "telegram.user": "",

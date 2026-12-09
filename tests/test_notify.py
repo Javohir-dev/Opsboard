@@ -64,6 +64,16 @@ class NotifyTest(unittest.TestCase):
         notify.run_finished(run())
         self.assertEqual([c.kwargs.get("soft") for c in self.sound.call_args_list], [False, True, True, False])
 
+    def test_chosen_sounds_and_fixed_warning(self):
+        cfg.set("notify.sound_main", "Hero", "user")
+        cfg.set("notify.sound_other", "Purr", "user")
+        self.assertTrue(notify.mac_sound().endswith("/Hero.aiff"))
+        self.assertTrue(notify.mac_sound(soft=True).endswith("/Purr.aiff"))
+        self.assertTrue(notify.mac_sound(bad=True).endswith("/Basso.aiff"))
+        cfg.set("notify.sound_other", "../../evil", "user")
+        self.assertTrue(notify.mac_sound(soft=True).endswith("/Pop.aiff"))
+        self.assertGreaterEqual(len(notify.SOUND_CHOICES), 5)
+
     def test_new_threads_after_the_first_look(self):
         notify.SEEN_FILE.unlink(missing_ok=True)
         head = lambda tid, who="lena": {"id": tid, "author": who.title(), "username": who, "body": "why?", "path": "a/b.py", "line": 3}  # noqa: E731

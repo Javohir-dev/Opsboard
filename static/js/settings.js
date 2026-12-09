@@ -30,6 +30,7 @@ function setupMissing() {
   return requiredList().filter(([k]) => requiredState(k) !== "ok").map(([k, label]) => ({ key: k, label, why: requiredState(k) }));
 }
 const req = key => requiredList().some(r => r[0] === key) ? '<span class="req" title="Required">*</span>' : "";
+const SOUND_OPTS = [["Glass", "Glass"], ["Hero", "Hero"], ["Ping", "Ping"], ["Pop", "Pop"], ["Purr", "Purr"], ["Bottle", "Bottle"], ["Blow", "Blow"], ["Funk", "Funk"], ["Morse", "Morse"], ["Submarine", "Submarine"], ["Frog", "Frog"], ["Sosumi", "Sosumi"], ["Tink", "Tink"]];
 function field(key, label, opts = {}) {
   const v = conf(key);
   const id = "f-" + key.replace(/\W/g, "-");
@@ -153,7 +154,9 @@ function pageSettings() {
       <div class="frow"><div class="flabel"><div>Skills</div><div class="fhelp">Found in the project's and your own <code>.claude/skills</code>.</div></div><div class="fctl"><div class="ro">${skills.map(s => `<span class="chip ${s === conf("claude.fix_skill") ? "live" : ""}">${esc(s)}</span>`).join(" ") || "—"}</div><div class="fmeta">${srcBadge("claude.skills")}</div></div></div>
       ${field("claude.fix_skill", "Fix skill", { type: "select", options: [["", "None"], ...skills.map(s => [s, s])], help: "Run by ⋯ → Run fix on your merge requests. Any skill that follows <a href=\"https://github.com/Javohir-dev/opsboard/blob/main/docs/fix-skill.md\" target=\"_blank\">the fix-skill contract</a>." })}
       ${field("notify.battery_low", "Low battery alert", { type: "number", help: "A notification (and a Telegram message) when the battery drops below this percentage while it discharges. 0 turns it off." })}
-      ${field("notify.sound", "Sound when a fix finishes", { type: "toggle", help: "A short system sound with the notification — a different one when the run failed or stopped. <button class=\"linkbtn\" data-notif-sound>Play it</button>" })}
+      ${field("notify.sound", "Notification sounds", { type: "toggle", help: "A short system sound with each notification. Low battery and failed or stopped fixes always use a warning sound." })}
+      ${field("notify.sound_main", "Sound for merges", { type: "select", options: SOUND_OPTS, help: "A merge request was merged, or a fix finished. <button class=\"linkbtn\" data-notif-sound=\"notify.sound_main\">Play it</button>" })}
+      ${field("notify.sound_other", "Sound for everything else", { type: "select", options: SOUND_OPTS, help: "Review threads, agent questions, account switches and the rest. <button class=\"linkbtn\" data-notif-sound=\"notify.sound_other\">Play it</button>" })}
       ${field("claude.background_runs", "Background runs", { type: "toggle", help: "Let the dashboard start the fix skill in the background." })}
       ${field("claude.permission_mode", "Permission mode", { type: "select", options: [["auto", "auto"], ["acceptEdits", "acceptEdits"], ["manual", "manual"]], help: "Used by background runs." })}
       ${field("claude.reply_language", "Reply language", { type: "select", options: [["thread", "Same as the review thread"], ["uz", "Uzbek"], ["ru", "Russian"], ["en", "English"]], help: "Passed to the fix skill as <code>OPS_REPLY_LANGUAGE</code> for its thread replies." })}
