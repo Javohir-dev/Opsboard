@@ -31,6 +31,7 @@ _boot = time.time()
 esc = html.escape
 WIDGET_HANDLERS = []
 REPLY_HOOKS = []
+CALLBACK_HOOKS = []
 MR_AGENTS = []
 WIDGETS = Path(__file__).resolve().parent / "widgets"
 LIVE_FILE = DATA / "telegram-live.json"
@@ -1759,6 +1760,12 @@ def handle_callback(cq):
             note = _start_fix(cq, int(iid), True, "s" in flags)
         except (ValueError, OSError) as exc:
             note = str(exc)[:190]
+    else:
+        for hook in CALLBACK_HOOKS:
+            result = hook(cq)
+            if result is not None:
+                note = result
+                break
     try:
         call("answerCallbackQuery", callback_query_id=cq["id"], text=note or None, show_alert=bool(note))
     except TelegramError:
