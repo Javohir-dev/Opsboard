@@ -64,11 +64,18 @@ function renderNotifPanel() {
       ${mr ? `<a class="nlink" href="${esc(mr.url)}" target="_blank" title="Open ${esc(mrRef(mr.iid))} in ${hostName()}" aria-label="Open in ${hostName()}">${icon("mrs", 14)}</a>` : ""}
     </div>`;
   }).join("") : `<div class="empty">No notifications yet. You get one when a fix run finishes.</div>`;
-  $("npanel").innerHTML = `<div class="nph"><b>Notifications</b>${unreadNotifs().length ? `<button class="linkbtn" data-notif-readall>Mark all read</button>` : ""}${items.length ? `<button class="linkbtn" data-notif-clear>Clear</button>` : ""}</div>${alertRow}<div class="nlist">${list}</div>`;
+  const html = `<div class="nph"><b>Notifications</b>${unreadNotifs().length ? `<button class="linkbtn" data-notif-readall>Mark all read</button>` : ""}${items.length ? `<button class="linkbtn" data-notif-clear>Clear</button>` : ""}</div>${alertRow}<div class="nlist">${list}</div>`;
+  const panel = $("npanel");
+  if (html === NOTIF.html && panel.firstChild) return;
+  const top = panel.querySelector(".nlist")?.scrollTop || 0;
+  NOTIF.html = html;
+  panel.innerHTML = html;
+  if (top) panel.querySelector(".nlist").scrollTop = top;
 }
 
 function openNotifPanel(btn) {
   const p = $("npanel");
+  NOTIF.html = null; p.innerHTML = "";
   renderNotifPanel();
   p.hidden = false;
   const r = btn.getBoundingClientRect(), w = p.offsetWidth;
