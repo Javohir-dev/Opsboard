@@ -74,6 +74,20 @@ class NotifyTest(unittest.TestCase):
         self.assertTrue(notify.mac_sound(soft=True).endswith("/Pop.aiff"))
         self.assertGreaterEqual(len(notify.SOUND_CHOICES), 5)
 
+    def test_new_threads_can_be_switched_off(self):
+        def mr(*heads):
+            return [{"iid": 9, "title": "T", "state": "opened", "_threads": [{"id": h, "author": "Ann", "username": "ann", "body": "b"} for h in heads]}]
+
+        notify.SEEN_FILE.unlink(missing_ok=True)
+        notify.new_threads(mr("t1"), "dev")
+        cfg.set("notify.threads", False, "user")
+        self.addCleanup(cfg.set, "notify.threads", None, "user")
+        self.assertEqual(notify.new_threads(mr("t1", "t2"), "dev"), [])
+        self.assertEqual([x for x in notify.load() if x["kind"] == "thread"], [])
+        cfg.set("notify.threads", None, "user")
+        self.assertEqual([t["id"] for t in notify.new_threads(mr("t1", "t2", "t3"), "dev")], ["t3"])
+        self.assertEqual([x["thread_id"] for x in notify.load() if x["kind"] == "thread"], ["t3"])
+
     def test_new_threads_after_the_first_look(self):
         notify.SEEN_FILE.unlink(missing_ok=True)
         head = lambda tid, who="lena": {"id": tid, "author": who.title(), "username": who, "body": "why?", "path": "a/b.py", "line": 3}  # noqa: E731

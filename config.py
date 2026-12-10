@@ -58,6 +58,7 @@ DEFAULTS = {
     "claude.main_twin_login": "",
     "claude.switch_at": 80,
     "claude.switch_to": 60,
+    "notify.threads": True,
     "notify.sound": True,
     "notify.sound_main": "Glass",
     "notify.sound_other": "Pop",

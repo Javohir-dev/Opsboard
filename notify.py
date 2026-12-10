@@ -95,6 +95,8 @@ def new_threads(mrs, me):
     tmp = SEEN_FILE.with_suffix(".tmp")
     tmp.write_text(json.dumps(seen))
     os.replace(tmp, SEEN_FILE)
+    if not cfg.get("notify.threads"):
+        return []
     for m, t in fresh:
         _publish(
             {
