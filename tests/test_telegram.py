@@ -424,7 +424,7 @@ class TelegramTest(unittest.TestCase):
             }
         )
         text = self.texts()[-1]
-        self.assertIn("<b>!7</b>", text)
+        self.assertTrue(text.startswith("🥳 Tabriklayman — <b>!7</b> merge bo'ldi!"))
         self.assertIn("Fix totals", text)
         self.assertIn("<code>feat/x</code> → <code>main</code>", text)
         self.assertIn("<b>Max</b>", text)

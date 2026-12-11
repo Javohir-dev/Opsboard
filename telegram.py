@@ -2,7 +2,6 @@ import html
 import json
 import os
 import platform
-import random
 import re
 import secrets
 import signal
@@ -660,21 +659,21 @@ def _fix_buttons(iid):
 
 MERGED = {
     "uz": {
-        "heads": ["🎉 {ref} merge qilindi!", "🚀 {ref} {target} ga qo'shildi", "🥳 Tabriklayman — {ref} merge bo'ldi!", "✅ {ref} qabul qilindi va merge qilindi", "🏁 {ref} marraga yetdi — merged!"],
+        "head": "🥳 Tabriklayman — {ref} merge bo'ldi!",
         "by": "👤 merge qildi: {who} · {at}",
         "open": "⏱ ochiq turdi: {d}",
         "threads": "💬 {n} ta thread",
         "approved": "👍 approve: {who}",
     },
     "en": {
-        "heads": ["🎉 {ref} is merged!", "🚀 {ref} landed in {target}", "🥳 Congrats — {ref} got merged!", "✅ {ref} was accepted and merged", "🏁 {ref} crossed the finish line — merged!"],
+        "head": "🥳 Congrats — {ref} got merged!",
         "by": "👤 merged by {who} · {at}",
         "open": "⏱ open for {d}",
         "threads": "💬 {n} threads",
         "approved": "👍 approved by {who}",
     },
     "ru": {
-        "heads": ["🎉 {ref} слит!", "🚀 {ref} попал в {target}", "🥳 Поздравляю — {ref} слит!", "✅ {ref} принят и слит", "🏁 {ref} на финише — слит!"],
+        "head": "🥳 Поздравляю — {ref} слит!",
         "by": "👤 слил: {who} · {at}",
         "open": "⏱ был открыт: {d}",
         "threads": "💬 тредов: {n}",
@@ -695,7 +694,7 @@ def _merged_text(item):
     lang = _bot_lang()
     w = MERGED[lang]
     ref = f"<b>{_ref(item['iid'])}</b>"
-    head = random.choice(w["heads"]).format(ref=ref, target=f"<code>{esc(item.get('target') or '')}</code>")
+    head = w["head"].format(ref=ref)
     lines = [head]
     if item.get("mr_title"):
         lines.append(f"<i>{esc(item['mr_title'][:160])}</i>")
