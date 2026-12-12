@@ -644,6 +644,20 @@ _fix_msgs, _sent_texts, _thread_msgs = _load_msgs()
 THREAD_GROUP = 3
 
 
+TAGS = {"merged": "#merge", "thread": "#thread", "fix": "#fix", "question": "#savol", "automerge": "#Автомерж", "claude": "#claude", "battery": "#batareya", "agent": "#agent"}
+
+
+def untag(text):
+    for t in TAGS.values():
+        if text.endswith(t):
+            return text[: -len(t)].rstrip()
+    return text
+
+
+def tagged(text, kind):
+    return f"{untag(text)}\n\n{TAGS[kind]}"
+
+
 def _bot_lang():
     chosen = cfg.get("telegram.language") or "auto"
     if chosen in OPENED:
@@ -709,7 +723,7 @@ def _merged_text(item):
         lines.append(w["threads"].format(n=item["threads_total"]))
     if item.get("approved_by"):
         lines.append(w["approved"].format(who=esc(", ".join(item["approved_by"]))))
-    return "\n".join(lines)
+    return tagged("\n".join(lines), "merged")
 
 
 def on_notify(item):
@@ -729,7 +743,7 @@ def on_notify(item):
                 "en": "🪫 <b>Battery at {n}%</b>\n{left}\nPlug in the Mac.",
                 "ru": "🪫 <b>Батарея {n}%</b>\n{left}\nПодключите Mac к зарядке.",
             }
-            send(words[lang].format(n=item.get("level"), left=left).replace("\n\n", "\n"), note=True)
+            send(tagged(words[lang].format(n=item.get("level"), left=left).replace("\n\n", "\n"), "battery"), note=True)
         return
     if item.get("kind") == "claude_propose":
         if "telegram" in (cfg.get("claude.ask_in") or []):
@@ -740,7 +754,7 @@ def on_notify(item):
     if item.get("kind") in ("claude_switch", "claude_full", "claude_duplicate"):
         if cfg.get("telegram.notify"):
             head, body = notify.text(item)
-            send(f"{'🔀' if item['kind'] == 'claude_switch' else '⛽'} <b>{esc(head)}</b>\n{esc(body)}", note=True)
+            send(tagged(f"{'🔀' if item['kind'] == 'claude_switch' else '⛽'} <b>{esc(head)}</b>\n{esc(body)}", "claude"), note=True)
         return
     if item.get("kind") == "merged":
         if cfg.get("telegram.notify"):
@@ -782,7 +796,7 @@ def _thread_text(iid, group):
     m = _mr(iid) or {}
     title = group["title"] or m.get("title") or ""
     role = {"uz": " · sizga assign qilingan", "en": " · assigned to you", "ru": " · назначен вам"}[_bot_lang()] if m.get("role") == "assignee" else ""
-    return f"💬 <b>{_ref(iid)}</b>{role} — {line}" + (f"\n<i>{esc(title[:140])}</i>" if title else "")
+    return tagged(f"💬 <b>{_ref(iid)}</b>{role} — {line}" + (f"\n<i>{esc(title[:140])}</i>" if title else ""), "thread")
 
 
 def _flush_threads(iid):
@@ -855,7 +869,7 @@ def _wait_text(item):
         lines.append(f"\n<i>{w['own']}</i>")
     elif item.get("message"):
         lines.append(f"<i>{esc(item['message'])}</i>")
-    return "\n".join(lines)
+    return tagged("\n".join(lines), "question")
 
 
 def _wait_buttons(item):
@@ -887,14 +901,14 @@ def claude_wait_closed(w):
     with _pending_lock:
         tracked = _wait_msgs.pop(w.get("req"), None) if w.get("req") else None
     if tracked:
-        edit(tracked["mid"], f"{tracked['text']}\n\n{WAIT_ALERT[_bot_lang()]['mac']}")
+        edit(tracked["mid"], tagged(f"{untag(tracked['text'])}\n\n{WAIT_ALERT[_bot_lang()]['mac']}", "question"))
 
 
 def _wait_status(req, status):
     with _pending_lock:
         tracked = _wait_msgs.pop(req, None)
     if tracked:
-        edit(tracked["mid"], f"{tracked['text']}\n\n{status}")
+        edit(tracked["mid"], tagged(f"{untag(tracked['text'])}\n\n{status}", "question"))
 
 
 def _wait_decide(req, allow, message=""):
@@ -975,9 +989,9 @@ def _fix_started_elsewhere(item):
             call("editMessageReplyMarkup", chat_id=chat_id(), message_id=mid, reply_markup={"inline_keyboard": []})
         except TelegramError as exc:
             log.warning("telegram: could not remove fix buttons: %s", exc)
-        send(text, reply_to=mid, note=True)
+        send(tagged(text, "fix"), reply_to=mid, note=True)
     else:
-        msg = send(f"🔧 <b>{_ref(item.get('iid'))}</b> — {text}", note=True)
+        msg = send(tagged(f"🔧 <b>{_ref(item.get('iid'))}</b> — {text}", "fix"), note=True)
         mid = (msg or {}).get("message_id")
         if not mid:
             return
@@ -996,7 +1010,7 @@ def _start_fix(cq, iid, push, skiptests=False):
     with _pending_lock:
         base = _sent_texts.get(msg.get("message_id")) or _thread_text_from(msg)
     status = words["started"].format(name=esc(name), at=time.strftime("%H:%M"))
-    edit(msg.get("message_id"), f"{base}\n\n{status}")
+    edit(msg.get("message_id"), tagged(f"{untag(base)}\n\n{status}", "thread"))
     if run:
         with _pending_lock:
             _fix_msgs[run["id"]] = {"message_id": msg.get("message_id"), "base": base, "name": name}
@@ -1040,8 +1054,8 @@ def _fix_finished(item):
     detail = " · ".join(b for b in bits if b)
     status = words[key].format(name=esc(tracked["name"])) + (f" · {esc(detail)}" if detail else "")
     if tracked.get("base"):
-        edit(tracked["message_id"], f"{tracked['base']}\n\n{status}")
-    send(status, reply_to=tracked["message_id"], note=True)
+        edit(tracked["message_id"], tagged(f"{untag(tracked['base'])}\n\n{status}", "thread"))
+    send(tagged(status, "fix"), reply_to=tracked["message_id"], note=True)
 
 
 def md_to_html(text):
@@ -1701,7 +1715,7 @@ def proposal_text(item):
     if item.get("busy"):
         parts.append(words["busy"])
     parts.append(f"<i>{esc(words['later'])}</i>")
-    return "\n".join(parts)
+    return tagged("\n".join(parts), "claude")
 
 
 def send_proposal(item):
@@ -1718,7 +1732,7 @@ def _proposal_decided(p, result):
         return
     words = PROPOSAL[_bot_lang()]
     head = words["done"].format(name=esc(claudeaccounts.label(p["dst"]))) if result.startswith("Switched") else words["stay"].format(name=esc(claudeaccounts.label(p["src"]))) if result.startswith("Stayed") else esc(result)
-    edit(p["msg"], f"🔀 {head}\n<i>{esc(result)}</i>")
+    edit(p["msg"], tagged(f"🔀 {head}\n<i>{esc(result)}</i>", "claude"))
 
 
 def p_label(p):

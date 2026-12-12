@@ -430,6 +430,7 @@ class TelegramTest(unittest.TestCase):
         self.assertIn("<b>Max</b>", text)
         self.assertIn("2 kun 4 soat", text)
         self.assertIn("3 ta thread", text)
+        self.assertTrue(text.endswith("\n\n#merge"))
         self.assertEqual(SENT[-1][1]["reply_markup"]["inline_keyboard"][0][0]["url"], "https://gl/x/-/merge_requests/7")
 
     def test_new_threads_are_grouped_with_fix_buttons(self):
@@ -446,6 +447,7 @@ class TelegramTest(unittest.TestCase):
         sent = [b for m, b in SENT if m == "sendMessage"][-1]
         self.assertEqual(len([b for m, b in SENT if m == "sendMessage"]), 1)
         self.assertIn("<b>!7</b> — <b>Lena</b>", sent["text"])
+        self.assertTrue(sent["text"].endswith("\n\n#thread"))
         buttons = sent["reply_markup"]["inline_keyboard"][0]
         self.assertEqual([(b["text"], b["callback_data"]) for b in buttons], [("⚡ mr-fix ultra", "fix:7:p"), ("🚀 mr-fix ultra-skip", "fix:7:ps")])
         runs_now = [{"id": "r9", "iid": 7, "status": "running"}]
@@ -455,6 +457,10 @@ class TelegramTest(unittest.TestCase):
         self.assertIn("mr-fix ultra ishga tushdi", self.texts()[-1])
         telegram.on_notify({"kind": "run", "run_id": "r9", "iid": 7, "status": "done", "outcome": {"status": "pushed", "commit": "abc1234", "threads": {"resolved": 2, "open": 0}}})
         self.assertIn("mr-fix ultra tugadi · pushed · abc1234 · 2/2 threads", self.texts()[-1])
+        self.assertTrue(self.texts()[-1].endswith("\n\n#fix"))
+        edited = [b["text"] for m, b in SENT if m == "editMessageText"][-1]
+        self.assertTrue(edited.endswith("2/2 threads\n\n#thread"))
+        self.assertEqual(edited.count("#thread"), 1)
         with mock.patch("runs.launch_fix") as launch, mock.patch("runs.load_runs", return_value=runs_now):
             telegram.handle_callback({"id": "q", "data": "fix:7:", "message": {"message_id": 1, "chat": {"id": 111}}})
             launch.assert_not_called()

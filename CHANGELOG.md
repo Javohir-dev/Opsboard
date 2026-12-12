@@ -5,6 +5,7 @@ All notable changes. Versions follow [semantic versioning](https://semver.org/);
 ## Unreleased
 
 ### Added
+- Every templated Telegram message ends with a hashtag, so one kind can be found by tapping it: `#merge`, `#thread`, `#fix`, `#savol` (Claude questions), `#claude`, `#batareya`; `telegram.tagged()` adds one to messages sent from local extensions. Messages edited with a status keep the tag last.
 - Telegram merge messages always use the same header (*🥳 Congrats — !N got merged!*) instead of a random one.
 - *Settings → Claude → New review threads* turns the new-thread notification (bell, sound, desktop and Telegram) off and on; on by default. Threads opened while it is off are not announced later.
 - **Claude accounts — sign in with Claude:** an account can be signed in with Claude itself instead of a setup token (*Add account → Sign in with Claude*, or ⋯ → *Sign in with Claude…* on a token account; Claude Code opens the browser, in its own config folder). The account Claude Code is signed in to is listed by itself. Signed-in accounts show the Fable limit and their plan, and switching to one replaces Claude Code's own sign-in (the one it replaces is saved first, only the sign-in is swapped — MCP sign-ins stay), so every session follows within about half a minute and *Account & Usage* inside Claude Code keeps working. Setup-token accounts still work as before. Live usage is asked from Anthropic at most every 10–15 minutes per account, because Claude Code's own usage panel shares that limit.
