@@ -5,6 +5,7 @@ All notable changes. Versions follow [semantic versioning](https://semver.org/);
 ## Unreleased
 
 ### Added
+- Telegram `/help` is sectioned (commands, Claude chat, hashtags with what each means) and follows the bot's language (Uzbek, English, Russian). `EXTRA_COMMANDS` entries may carry localized descriptions as a third item.
 - Every templated Telegram message ends with a hashtag, so one kind can be found by tapping it: `#merge`, `#thread`, `#fix`, `#savol` (Claude questions), `#claude`, `#batareya`; `telegram.tagged()` adds one to messages sent from local extensions. Messages edited with a status keep the tag last.
 - Telegram merge messages always use the same header (*🥳 Congrats — !N got merged!*) instead of a random one.
 - *Settings → Claude → New review threads* turns the new-thread notification (bell, sound, desktop and Telegram) off and on; on by default. Threads opened while it is off are not announced later.

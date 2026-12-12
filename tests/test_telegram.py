@@ -118,6 +118,14 @@ class TelegramTest(unittest.TestCase):
     def texts(self):
         return [b.get("text", "") for m, b in SENT if m in ("sendMessage", "editMessageText")]
 
+    def test_help_lists_commands_chat_and_every_hashtag(self):
+        text, _ = telegram.reply_for("/help")
+        for part in ("📋 <b>Buyruqlar</b>", "/mrs — ", "/mr 7376 — ", "🏷 <b>Hashtaglar</b>", *telegram.TAGS.values()):
+            self.assertIn(part, text)
+        cfg.set("telegram.language", "en", "user")
+        self.addCleanup(cfg.set, "telegram.language", None, "user")
+        self.assertIn("#merge — a request was merged", telegram.reply_for("/help")[0])
+
     def test_widget_queries_go_to_handlers_from_the_linked_chat_only(self):
         self.link()
         seen = []

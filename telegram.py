@@ -412,10 +412,105 @@ register_live("mrs", WIDGETS / "mrs.html", lambda: mrs_data(), lambda: f"<b>Open
 register_live("usage", WIDGETS / "usage.html", usage_data, usage_caption)
 
 
+HELP = {
+    "uz": {
+        "intro": "Mac'dagi Opsboard'ning boti: MR'lar, Claude sessiyalari va bildirishnomalar.",
+        "commands": "Buyruqlar",
+        "cmd": {
+            "mrs": "ochiq MR'laringiz",
+            "mr": "bitta MR haqida batafsil",
+            "sessions": "ishlayotgan Claude sessiyalari va agentlari",
+            "usage": "Claude limitlari va qachon yangilanishi",
+            "info": "ulangan hisoblar, Mac va bot sozlamalari",
+        },
+        "chat": "Claude bilan suhbat",
+        "chat_any": "Boshqa har qanday xabar Mac'dagi Claude'ga boradi.",
+        "new": "yangi suhbat",
+        "cancel": "joriy javobni to'xtatish",
+        "tags": "Hashtaglar",
+        "tags_hint": "Hashtagni bossangiz, shu turdagi barcha xabarlar chiqadi.",
+        "tag": {
+            "merged": "MR merge bo'ldi",
+            "thread": "MR'da yangi thread ochildi",
+            "fix": "fix boshlandi yoki tugadi",
+            "question": "agent yoki Claude javob kutyapti",
+            "automerge": "Автомерж (avtomerj) xabari",
+            "agent": "agent kartasi yoki agent xatosi",
+            "claude": "Claude hisobi almashdi yoki taklif",
+            "battery": "batareya kam qoldi",
+        },
+    },
+    "en": {
+        "intro": "The bot of Opsboard on your Mac: merge requests, Claude sessions and notifications.",
+        "commands": "Commands",
+        "cmd": {
+            "mrs": "your open requests",
+            "mr": "one request in detail",
+            "sessions": "working Claude sessions and their agents",
+            "usage": "Claude plan limits and when they reset",
+            "info": "linked accounts, this Mac and the bot's settings",
+        },
+        "chat": "Chat with Claude",
+        "chat_any": "Any other message goes to Claude on your Mac.",
+        "new": "start a fresh conversation",
+        "cancel": "stop the current answer",
+        "tags": "Hashtags",
+        "tags_hint": "Tap a hashtag to see every message of that kind.",
+        "tag": {
+            "merged": "a request was merged",
+            "thread": "a new review thread",
+            "fix": "a fix started or finished",
+            "question": "an agent or Claude waits for an answer",
+            "automerge": "an Автомерж (auto-merge) notice",
+            "agent": "an agent card or a failed agent run",
+            "claude": "Claude account switched or proposed",
+            "battery": "battery is low",
+        },
+    },
+    "ru": {
+        "intro": "Бот Opsboard на вашем Mac: merge request'ы, сессии Claude и уведомления.",
+        "commands": "Команды",
+        "cmd": {
+            "mrs": "ваши открытые MR",
+            "mr": "один MR подробно",
+            "sessions": "работающие сессии Claude и их агенты",
+            "usage": "лимиты Claude и когда они сбросятся",
+            "info": "подключённые аккаунты, этот Mac и настройки бота",
+        },
+        "chat": "Чат с Claude",
+        "chat_any": "Любое другое сообщение уходит Claude на вашем Mac.",
+        "new": "новый разговор",
+        "cancel": "остановить текущий ответ",
+        "tags": "Хэштеги",
+        "tags_hint": "Нажмите на хэштег, чтобы увидеть все сообщения этого вида.",
+        "tag": {
+            "merged": "MR слит",
+            "thread": "новый тред в MR",
+            "fix": "fix запущен или завершён",
+            "question": "агент или Claude ждёт ответа",
+            "automerge": "уведомление Автомерж",
+            "agent": "карточка агента или ошибка агента",
+            "claude": "аккаунт Claude переключён или предложен",
+            "battery": "батарея садится",
+        },
+    },
+}
+
+
 def help_text():
-    extra = "".join(f"\n/{k} — {esc(v[0][:1].lower() + v[0][1:])}" for k, v in EXTRA_COMMANDS.items())
-    chat = "\n\nAny other message goes to Claude on your Mac. /new starts a fresh conversation, /cancel stops the current answer." if cfg.get("telegram.claude_chat") else ""
-    return f"<b>Opsboard</b>\n/mrs — your open requests\n/mr 7376 — one request\n/sessions — Claude sessions that are working, with their agents\n/usage — Claude plan limits and when they reset\n/info — linked accounts, this Mac and the bot's settings{extra}{chat}"
+    lang = _bot_lang()
+    w = HELP[lang]
+    cmds = [("/mrs", w["cmd"]["mrs"]), ("/mr 7376", w["cmd"]["mr"]), ("/sessions", w["cmd"]["sessions"]), ("/usage", w["cmd"]["usage"]), ("/info", w["cmd"]["info"])]
+    for k, v in EXTRA_COMMANDS.items():
+        local = v[2].get(lang) if len(v) > 2 else None
+        cmds.append((f"/{k}", local or v[0][:1].lower() + v[0][1:]))
+    lines = ["🤖 <b>Opsboard</b>", f"<i>{esc(w['intro'])}</i>", "", f"📋 <b>{w['commands']}</b>"]
+    lines += [f"{c} — {esc(d)}" for c, d in cmds]
+    if cfg.get("telegram.claude_chat"):
+        lines += ["", f"💬 <b>{w['chat']}</b>", esc(w["chat_any"]), f"/new — {esc(w['new'])}", f"/cancel — {esc(w['cancel'])}"]
+    lines += ["", f"🏷 <b>{w['tags']}</b>", f"<i>{esc(w['tags_hint'])}</i>"]
+    lines += [f"{t} — {esc(w['tag'][k])}" for k, t in TAGS.items()]
+    return "\n".join(lines)
 
 
 def cmd_mrs():
@@ -644,7 +739,7 @@ _fix_msgs, _sent_texts, _thread_msgs = _load_msgs()
 THREAD_GROUP = 3
 
 
-TAGS = {"merged": "#merge", "thread": "#thread", "fix": "#fix", "question": "#savol", "automerge": "#Автомерж", "claude": "#claude", "battery": "#batareya", "agent": "#agent"}
+TAGS = {"merged": "#merge", "thread": "#thread", "fix": "#fix", "question": "#savol", "automerge": "#Автомерж", "agent": "#agent", "claude": "#claude", "battery": "#batareya"}
 
 
 def untag(text):
