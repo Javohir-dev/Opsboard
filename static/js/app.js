@@ -384,6 +384,8 @@ document.addEventListener("click", async e => {
     for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, 500)); const d = await (await fetch("/api/state")).json(); if ((d.gitlab?.fetched || 0) > before) { data = d; break; } }
     ui.refreshing = false; render(); return;
   }
+  const mo = e.target.closest("[data-more]");
+  if (mo) { const k = mo.dataset.more; ui[k] = (ui[k] || 5) + 5; render(); return; }
   const ex = e.target.closest("[data-expand]");
   if (ex) { const id = ex.dataset.expand; expanded.has(id) ? expanded.delete(id) : expanded.add(id); render(); }
 });
