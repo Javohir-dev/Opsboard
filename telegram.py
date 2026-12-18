@@ -657,8 +657,71 @@ def _until(ts):
     return f"resets in {_dur(left)} · {when}"
 
 
+def _clock(ts):
+    left = ts - time.time()
+    return time.strftime("%H:%M" if left < 20 * 3600 else "%a %H:%M", time.localtime(ts))
+
+
+def _pct_dot(pct, status=""):
+    return "🔴" if pct >= 95 or "rejected" in status else "🟠" if pct >= 80 or "warning" in status else "🟢"
+
+
+def cmd_accounts_usage(ca):
+    """The same numbers as Opsboard → Claude accounts: every account, the one in use first."""
+    now = time.time()
+    names = {"five_hour": "Session", "seven_day": "Weekly"}
+
+    def wins(a):
+        out = []
+        for k, w in (a.get("windows") or {}).items():
+            past = w.get("resets_at") and w["resets_at"] < now
+            out.append((names.get(k) or w.get("label") or k, 0 if past else int(w.get("percent") or 0), int(w.get("resets_at") or 0), str(w.get("status") or "")))
+        return out
+
+    def state_of(a):
+        if a.get("error"):
+            return "🔴", "token expired" if "authenticate" in a["error"] or "expired" in a["error"] else esc(a["error"][:60])
+        full = [w for w in wins(a) if "rejected" in w[3] or w[1] >= 100]
+        if full:
+            return "🔴", "limit reached · free again " + _clock(min(w[2] for w in full if w[2]) if any(w[2] for w in full) else now)
+        return None
+
+    accts = sorted(ca.get("accounts") or [], key=lambda a: (not a.get("active"), a.get("level") is None, a.get("level") or 0))
+    lines = [f"<b>Claude usage</b> · {time.strftime('%H:%M')}", ""]
+    for a in accts:
+        bad = state_of(a)
+        if a.get("active"):
+            lines.append(f"{bad[0] if bad else _pct_dot(a.get('level') or 0)} <b>{esc(a['label'])}</b> · in use" + (f" · {bad[1]}" if bad else ""))
+            for name, pct, reset, status in wins(a):
+                if pct or name in ("Session", "Weekly"):
+                    lines.append(f"<code>{name[:7]:<7} {_bar(pct)} {pct:>3}%</code> · {_clock(reset) if reset else '—'}")
+            lines.append("")
+            others = [x for x in accts if not x.get("active")]
+            if others:
+                lines.append("<b>Other accounts</b>")
+            continue
+        if bad:
+            lines.append(f"{bad[0]} <b>{esc(a['label'])}</b> · {bad[1]}")
+            continue
+        w = {n: (p, r) for n, p, r, _ in wins(a)}
+        s, wk = w.get("Session", (0, 0)), w.get("Weekly", (0, 0))
+        lines.append(f"{_pct_dot(a.get('level') or 0)} <b>{esc(a['label'])}</b> · S {s[0]}% · W {wk[0]}%" + (f" ({_clock(wk[1])})" if wk[0] >= 80 and wk[1] else "") + (" · next" if a.get("next") else ""))
+    lines.append("")
+    at, to = int(cfg.get("claude.switch_at") or 80), int(cfg.get("claude.switch_to") or 60)
+    fresh = max((a.get("at") or 0 for a in accts), default=0)
+    lines.append(f"🔁 auto-switch: {'ask' if ca.get('mode') == 'ask' else ca.get('mode')} at {at}% → under {to}%")
+    if fresh:
+        lines.append(f"📊 Opsboard measured {_dur(now - fresh)} ago")
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip(), None
+
+
 def cmd_usage():
     import system
+
+    with lock:
+        ca = state.get("claude_accounts") or {}
+    if ca.get("accounts"):
+        return cmd_accounts_usage(ca)
 
     live_on = bool(cfg.get("claude.live_usage"))
     usage = _claude_usage()
@@ -1712,7 +1775,9 @@ def reply_for(text, message_id=None, quoted=""):
     if cmd == "/info":
         return cmd_info()
     if cmd == "/usage":
-        return (None, None) if _claude_usage().get("limits") and send_live("usage") else cmd_usage()
+        with lock:
+            accounts_known = bool((state.get("claude_accounts") or {}).get("accounts"))
+        return cmd_usage() if accounts_known else (None, None) if _claude_usage().get("limits") and send_live("usage") else cmd_usage()
     if cmd[1:] in EXTRA_COMMANDS:
         return EXTRA_COMMANDS[cmd[1:]][1]()
     if cmd == "/new":

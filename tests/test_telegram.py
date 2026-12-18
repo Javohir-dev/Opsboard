@@ -277,6 +277,33 @@ class TelegramTest(unittest.TestCase):
         self.assertIn("live", text)
         cfg.set("claude.live_usage", None, "user")
 
+    def test_usage_from_accounts_page(self):
+        self.link()
+        now = time.time()
+        w = lambda s, wk, st="allowed": {"five_hour": {"percent": s, "resets_at": now + 3600, "status": "allowed"}, "seven_day": {"percent": wk, "resets_at": now + 86400 * 3, "status": st}, "seven_day_fable": {"percent": 0, "resets_at": now + 86400 * 3, "status": "normal", "label": "Fable"}}
+        with lock:
+            state["claude_accounts"] = {"mode": "ask", "accounts": [
+                {"label": "Agent 2", "active": False, "windows": w(0, 99, "allowed_warning"), "level": 99, "error": "", "at": now - 60},
+                {"label": "Agent 17", "active": True, "windows": w(87, 73), "level": 87, "error": "", "at": now - 30},
+                {"label": "Agent 8", "active": False, "windows": {}, "level": None, "error": "Failed to authenticate: this login reached its time limit", "at": now},
+                {"label": "Agent 18", "active": False, "windows": w(0, 100, "rejected"), "level": 100, "error": "", "at": now},
+            ]}
+        try:
+            telegram.handle_message(message("/usage"))
+            self.assertFalse([m for m, _ in SENT if m == "sendWidget"])
+            text = telegram.cmd_usage()[0]
+            print("\n" + text)
+            self.assertLess(text.index("Agent 17"), text.index("Agent 2"))
+            self.assertIn("<b>Agent 17</b> · in use", text)
+            self.assertIn("87%", text)
+            self.assertIn("<b>Agent 8</b> · token expired", text)
+            self.assertIn("<b>Agent 18</b> · limit reached", text)
+            self.assertIn("S 0% · W 99%", text)
+            self.assertNotIn("\n\n\n", text)
+        finally:
+            with lock:
+                state.pop("claude_accounts", None)
+
     def test_language_of_the_question(self):
         self.assertEqual(telegram.lang_of("nima o'zgardi?"), "uz")
         self.assertEqual(telegram.lang_of("MR larni tekshir"), "uz")
