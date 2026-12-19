@@ -63,10 +63,11 @@ def _publish(item, same, bad=False):
     with _lock:
         items = [x for x in load() if not (x.get("kind") == item["kind"] and x.get(same) == item[same])]
         _save([item] + items)
-    if time.time() - _last_alerting_page > PAGE_GONE:
-        os_notify(*text(item))
-    if cfg.get("notify.sound"):
-        play_sound(bad, soft=not bad and item["kind"] not in MAIN_KINDS)
+    if item["kind"] not in QUIET_KINDS:
+        if time.time() - _last_alerting_page > PAGE_GONE:
+            os_notify(item["head"], item["body"])
+        if cfg.get("notify.sound"):
+            play_sound(bad, soft=not bad and item["kind"] not in MAIN_KINDS)
     for hook in HOOKS:
         threading.Thread(target=hook, args=(item,), daemon=True).start()
     return item
@@ -258,6 +259,7 @@ def os_notify(title, body):
 
 
 MAIN_KINDS = {"merged", "run"}
+QUIET_KINDS = {"multica"}
 SOUND_CHOICES = ("Glass", "Hero", "Ping", "Pop", "Purr", "Bottle", "Blow", "Funk", "Morse", "Submarine", "Frog", "Sosumi", "Tink")
 LINUX_SOUNDS = {False: "/usr/share/sounds/freedesktop/stereo/complete.oga", True: "/usr/share/sounds/freedesktop/stereo/dialog-warning.oga", "soft": "/usr/share/sounds/freedesktop/stereo/message.oga"}
 

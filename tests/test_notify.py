@@ -62,7 +62,16 @@ class NotifyTest(unittest.TestCase):
         for kind in ("merged", "thread", "multica"):
             notify._publish({"id": kind, "kind": kind, "nid": kind, "status": "done", "issue": "ISS-1", "head": "h", "body": "b", "at": 0, "read": False}, "nid")
         notify.run_finished(run())
-        self.assertEqual([c.kwargs.get("soft") for c in self.sound.call_args_list], [False, True, True, False])
+        self.assertEqual([c.kwargs.get("soft") for c in self.sound.call_args_list], [False, True, False])
+
+    def test_multica_is_silent_and_keeps_its_own_text(self):
+        cfg.set("notify.sound", True, "user")
+        with mock.patch.object(notify, "os_notify") as osn:
+            notify._publish({"id": "m", "kind": "multica", "nid": "m", "status": "done", "issue": "ISS-1", "head": "Agent run failed · ISS-1", "body": "b", "at": 0, "read": False}, "nid")
+            notify._publish({"id": "t", "kind": "thread", "nid": "t", "status": "done", "iid": 7, "head": "New thread · !7", "body": "x", "at": 0, "read": False}, "nid")
+        self.assertEqual(self.sound.call_count, 1)
+        self.assertEqual([c.args for c in osn.call_args_list], [("New thread · !7", "x")])
+        self.assertEqual(notify.load()[1]["head"], "Agent run failed · ISS-1")
 
     def test_chosen_sounds_and_fixed_warning(self):
         cfg.set("notify.sound_main", "Hero", "user")
